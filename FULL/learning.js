@@ -2,7 +2,7 @@
 const $=s=>document.querySelector(s),desk=$('#desk'),panel=$('#panel'),adminPage=desk?.dataset.mode==='admin'
 const esc=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))
 const tracks=['AICTI','3MTT'], initial=location.search.includes('3MTT')?'3MTT':'AICTI'
-const regions={header:'header',welcome:'.hero-copy',programmes:'#programmes',readiness:'#readiness',labs:'#labs',fees:'#fees .shell',registration:'.form-intro',footer:'footer .shell'}
+const regions={graduation:'#graduation',films:'#films',header:'header',welcome:'.hero-copy',programmes:'#programmes',readiness:'#readiness',labs:'#labs',fees:'#fees .shell',registration:'.form-intro',footer:'footer .shell'}
 let data,fields={},tab='Classes',urls=[]
 async function api(action,body={}){
  const res=await fetch('/.netlify/functions/lms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,action})})
@@ -54,7 +54,7 @@ function indexFields(doc){
  if(!root)continue
  const nodes=root.querySelectorAll('h1,h2,h3,p,span,strong,li,summary,a,img,button')
  ;[...nodes].forEach((el,i)=>{
- if(el.children.length||el.closest('form')||el.closest('.media'))return
+ if(el.closest('[data-fixed]')||el.children.length||el.closest('form')||el.closest('.media'))return
  const text=el.alt||el.textContent.trim()
  if(text)map[name+'.'+i]={el,label:name+' · '+text.slice(0,78),text}
  })
@@ -94,8 +94,8 @@ function auth(){
  if(adminPage){panel.innerHTML=block(form('admin',pw,'Sign in as administrator'));return}
  panel.innerHTML=`<p>Regular AICTI and 3MTT readiness classes use separate PINs. Request the correct PIN from admissions on <a href="tel:+2348135833973">08135833973</a>. If you already have an account, sign in to add a programme.</p>
  <div class="columns">${block('<h2>Sign in</h2>'+form('login',email+pw,'Open dashboard'))}
- ${block('<h2>Create an account</h2>'+form('signup',select('role','Join as',['student','tutor'])+track()+input('name','Full name')+email+pw+'<small>Use 12 or more characters. Tutors need approval. Learners under 18 should register with a parent or guardian. Your tutor can view your name, progress and submissions.</small><div id="pin">'+input('pin','Student PIN','','password')+'</div>','Create account'))}</div>`
- $('[name=role]').onchange=e=>{$('#pin').hidden=$('#pin input').disabled=e.target.value==='tutor'}
+ ${block('<h2>Create an account</h2>'+form('signup',select('role','Join as',['student','tutor'],location.search.includes('role=tutor')?'tutor':'student')+track()+input('name','Full name')+email+pw+'<small>Use 12 or more characters. Tutors need approval. Learners under 18 should register with a parent or guardian. Your tutor can view your name, progress and submissions.</small><div id="pin">'+input('pin','Student PIN','','password')+'</div>','Create account'))}</div>`
+ $('[name=role]').onchange=e=>{$('#pin').hidden=$('#pin input').disabled=e.target.value==='tutor'}; document.querySelector('[name=role]').dispatchEvent(new Event('change'))
 }
 function score(person,course,lessons){
  const passed=lessons.filter(l=>data.work.some(w=>w.user===person.id&&w.lesson===l.id&&w.state==='Passed')).length
@@ -113,7 +113,7 @@ function classes(){
  const units=ls.filter(l=>l.course===c)
  return group(c+' · '+units.length+' lessons',(student?score(data.me,c,units):'')+units.map(l=>{
  const w=data.work.find(w=>w.lesson===l.id&&w.user===data.me.id)
- return group(l.title+(w?' · '+w.state:''),media(l)+copy(l.text)+(w?block('Submitted '+date(w.at)+copy(w.text)+(w.feedback?copy(w.by+' · '+w.feedback):'')):'')+(student&&w?.state!=='Passed'?form('submit',hidden('id',l.id)+area('text','Your work or private portfolio link. Omit sensitive details.',w?.text,'required maxlength="3000"'),'Submit for review'):''))
+ return group(l.title+(w?' · '+w.state+(w.score!=null?' · '+w.score+'/100':''):''),media(l)+copy(l.text)+(w?block('Submitted '+date(w.at)+copy(w.text)+(w.feedback?copy(w.by+' · '+w.feedback):'')):'')+(student&&w?.state!=='Passed'?form('submit',hidden('id',l.id)+area('text','Your work or private portfolio link. Omit sensitive details.',w?.text,'required maxlength="3000"'),'Submit for review'):''))
  }).join(''))
  }).join('')
  }).join('')+(student&&data.me.tracks.length<2?block('<h2>Add a programme</h2>'+form('redeem',track(tracks.find(t=>!data.me.tracks.includes(t)))+input('pin','Unused PIN','','password'),'Activate programme')):'')
@@ -122,7 +122,7 @@ function monitor(){
  return '<h2>Learner progress</h2>'+data.people.filter(p=>p.role==='student').map(p=>group(p.name+' · '+p.tracks.join(', ')+(p.email?' · '+p.email:''),progress(p))).join('')+'<h2>Submissions</h2>'+(data.work.sort((a,b)=>b.at-a.at).map(w=>{
  const l=data.lessons.find(x=>x.id===w.lesson)
  if(!l)return ''
- return group(w.state+' · '+data.people.find(p=>p.id===w.user)?.name+' · '+l.title,copy(date(w.at)+'\n'+w.text)+form('review',hidden('id',w.id)+select('state','Decision',['Revise','Passed'],w.state)+area('feedback','Tutor feedback',w.feedback),'Save assessment'))
+ return group(w.state+(w.score!=null?' · '+w.score+'/100':'')+' · '+data.people.find(p=>p.id===w.user)?.name+' · '+l.title,copy(date(w.at)+'\n'+w.text)+form('review',hidden('id',w.id)+select('state','Decision',['Revise','Passed'],w.state)+input('score','Mark out of 100 (optional)',w.score??'','number','min="0" max="100" step="1"')+area('feedback','Tutor feedback',w.feedback),'Save assessment'))
  }).join('')||'No submissions yet.')
 }
 function access(){
@@ -180,5 +180,6 @@ panel.onsubmit=async e=>{
  }catch(err){status(err.message||'Please retry.')}finally{b.disabled=false}
 }
 auth()
-refresh().catch(e=>status(e.message==='Please sign in again.'?'':e.message))
+panel.inert=true
+refresh().catch(e=>status(e.message==='Please sign in again.'?'':e.message)).finally(()=>panel.inert=false)
 })()

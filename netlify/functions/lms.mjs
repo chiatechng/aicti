@@ -7,7 +7,7 @@ export const handler=async event=>{
  if(event.httpMethod!=='POST'||event.headers['content-type']?.split(';')[0]!=='application/json'||event.headers['sec-fetch-site']==='cross-site')return respond(403,{error:'Use the academy portal.'});
  try{
  const d=JSON.parse(event.body);
- if(d.action==='logout')return respond(200,{ok:true},cookie(''));
+
  const {ACADEMY_ENDPOINT:url,ACADEMY_SECRET:key}=process.env;
  if((url&&(!url.startsWith('https://script.google.com/macros/s/')||!url.endsWith('/exec')))||!key||key.length<40)return respond(503,{error:'Online services are awaiting activation. Please contact the academy.'});
  const hash=x=>createHmac('sha256',key).update(x).digest('hex');
@@ -38,7 +38,7 @@ export const handler=async event=>{
  if(!res.ok||!data||typeof data.ok!=='boolean')throw Error();
  }
  if(data.ok&&req.pin)data.pin=req.pin;
- return respond(data.ok?200:400,data,data.ok&&data.signed?cookie(session):null);
+ return respond(data.ok?200:400,data,d.action==='logout'?cookie(''):data.ok&&data.signed?cookie(session):null);
  }catch(err){if(err.safe)return respond(400,{error:err.safe}); console.error('LMS service failure',err.name);return respond(503,{error:'Academy storage unavailable. Reference '+(err.constructor.name.replace(/[^A-Za-z]/g,'')||'service')})}
 };
 
@@ -77,7 +77,7 @@ async function runLms(q,table,store){
  async function attachment(item){
   check(item&&item.file)
   const blob=await store.get("upload/"+item.file.id)
-  return {bytes:blob,type:item.file.type}
+  check(blob,'The attachment is unavailable. Please contact your tutor.');return {bytes:blob,type:item.file.type}
  }
  if(a==='publicFile')return attachment(site.find(x=>x.id===d.id&&!x.hidden))
  if(a==='public')return {items:site.filter(x=>!x.hidden)}
@@ -115,9 +115,13 @@ async function runLms(q,table,store){
   pin.used=user.id;pin.date=now;pins.save(pin)
  }
  const session=sessions.find(x=>x.token===q.token&&x.until>now)
+ if(a==='logout'){
+  if(session)sessions.save({...session,until:0,token:''})
+  return {}
+ }
  if(!session)return {expired:true}
  const admin=session.user==='admin'
- const me=admin?{id:'admin',name:'Academy administrator',role:'admin',tracks:['AICTI','3MTT']}:users.find(x=>x.id===session.user)
+ const me=admin?{id:'admin',name:'AICTI administrator',role:'admin',tracks:['AICTI','3MTT']}:users.find(x=>x.id===session.user)
  check(me)
  const staff=admin||me.role==='tutor',allowed=x=>me.tracks.includes(x.track)
  if(a==='redeem'&&!staff){redeem(me);users.save(me);return {}}
@@ -158,13 +162,15 @@ async function runLms(q,table,store){
   check(l)
   const old=work.find(x=>x.lesson===l.id&&x.user===me.id)
   check(!old||old.state!=='Passed','Already passed.')
-  work.save({id:old?old.id:uuid(),lesson:l.id,user:me.id,track:l.track,state:'Submitted',text:str(d.text,3000),at:now,feedback:old?old.feedback||'':''})
+  work.save({id:old?old.id:uuid(),lesson:l.id,user:me.id,track:l.track,state:'Submitted',score:null,text:str(d.text,3000),at:now,feedback:old?old.feedback||'':''})
   return {}
  }
  if(a==='review'&&staff){
   const w=work.find(x=>x.id===d.id&&allowed(x))
   check(w&&['Passed','Revise'].includes(d.state))
-  work.save({...w,state:d.state,feedback:str(d.feedback,2000),by:me.name,reviewed:now});return {}
+  const score=d.score==null||d.score===''?null:Number(d.score)
+  check(score===null||Number.isInteger(score)&&score>=0&&score<=100,'Enter a whole number from 0 to 100.')
+  work.save({...w,state:d.state,score,feedback:str(d.feedback,2000),by:me.name,reviewed:now});return {}
  }
  check(a==='dashboard')
  const profile=u=>({id:u.id,name:u.name,tracks:u.tracks.filter(t=>me.tracks.includes(t)),role:u.role,...(admin?{email:u.email,requested:u.requested}:{})})
