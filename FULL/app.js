@@ -74,7 +74,7 @@ form.addEventListener('submit',async(e)=>{
    setMessage(`Registration received successfully. Your Application ID is ${id}. Please save it. Our registration team will contact you with the next official step.`,'ok');
    form.reset();appId.value=makeId();submittedAt.value='';syncConditional();updateProgress();
  }catch(err){
-   setMessage('We could not submit your registration. Please check your internet connection and try again, or call 08135833973.','err');
+   setMessage('We could not submit your registration. Please check your internet connection and try again, or contact the Principal (08135833973), Julius (0808 918 7116) or Paul (0901 238 2279).','err');
  }finally{submitBtn.disabled=false;submitBtn.querySelector('span').textContent='Submit application'}
 });
 

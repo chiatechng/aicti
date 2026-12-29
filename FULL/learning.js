@@ -92,7 +92,7 @@ function auth(){
  data=null
  const email=input('email','Email address','','email'),pw=input('password','Password','','password','required minlength="12" maxlength="128"')
  if(adminPage){panel.innerHTML=block(form('admin',pw,'Sign in as administrator'));return}
- panel.innerHTML=`<p>Regular AICTI and 3MTT readiness classes use separate PINs. Request the correct PIN from admissions on <a href="tel:+2348135833973">08135833973</a>. If you already have an account, sign in to add a programme.</p>
+ panel.innerHTML=`<p>Regular AICTI and 3MTT readiness classes use separate PINs. Request the correct PIN from our registration team.</p><div class="lineup"><a href="tel:+2348135833973">Principal: 08135833973</a><a href="tel:+2348089187116">Julius: 0808 918 7116</a><a href="tel:+2349012382279">Paul: 0901 238 2279</a><a href="mailto:chiatechlibrary@gmail.com">chiatechlibrary@gmail.com</a></div><p> If you already have an account, sign in to add a programme.</p>
  <div class="columns">${block('<h2>Sign in</h2>'+form('login',email+pw,'Open dashboard'))}
  ${block('<h2>Create an account</h2>'+form('signup',select('role','Join as',['student','tutor'],location.search.includes('role=tutor')?'tutor':'student')+track()+input('name','Full name')+email+pw+'<small>Use 12 or more characters. Tutors need approval. Learners under 18 should register with a parent or guardian. Your tutor can view your name, progress and submissions.</small><div id="pin">'+input('pin','Student PIN','','password')+'</div>','Create account'))}</div>`
  $('[name=role]').onchange=e=>{$('#pin').hidden=$('#pin input').disabled=e.target.value==='tutor'}; document.querySelector('[name=role]').dispatchEvent(new Event('change'))
