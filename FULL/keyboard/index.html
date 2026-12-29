@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#7c102f" />
+  <meta name="description" content="Anglican ICT Academy Mega 7-Day Keyboard Challenge for beginners in digital technologies. Hands-on keyboard exploration, finger drills, games, speed and accuracy practice." />
+  <title>Anglican ICT Academy | Mega 7-Day Keyboard Challenge</title>
+
+  <link rel="icon" href="assets/icon-512.png" />
+  <link rel="stylesheet" href="styles.css" />
+<link rel="stylesheet" href="/learning.css"></head>
+<body><a class="back" href="/">← Anglican ICT Academy</a>
+  <a class="skip-link" href="#main">Skip to learning lab</a>
+
+  <header class="site-header">
+    <div class="brand-wrap">
+      <img src="assets/anglican-logo.png" alt="Anglican Communion crest" class="brand-logo crest" />
+      <div class="brand-copy">
+        <div class="eyebrow">CHRIST ANGLICAN COLLEGE, GWAGWALADA · ANGLICAN ICT ACADEMY</div>
+        <h1>MEGA 7-DAY <span>KEYBOARD CHALLENGE</span></h1>
+        <p>Beginner Digital Technologies Keyboard Lab · Learn • Know • Do • Create</p>
+      </div>
+      <img src="assets/aia-logo.png" alt="Anglican ICT Academy logo" class="brand-logo academy" />
+    </div>
+    <div class="powered-bar">
+      <strong>Powered by CHIATECH</strong> · RC 1839865 · Practical Digital Skills for the AI Era
+      <button id="installBtn" class="mini-btn" hidden>Install App</button>
+    </div>
+  </header>
+
+  <nav class="top-nav" aria-label="Main navigation">
+    <button class="nav-btn active" data-screen="dashboard">Dashboard</button>
+    <button class="nav-btn" data-screen="explore">Explore Keyboard</button>
+    <button class="nav-btn" data-screen="practice">Practice Lab</button>
+    <button class="nav-btn" data-screen="games">Games</button>
+    <button class="nav-btn" data-screen="challenge">7-Day Challenge</button>
+    <button class="nav-btn" data-screen="certificate">Certificate</button>
+  </nav>
+
+  <main id="main" tabindex="-1">
+    <section id="dashboard" class="screen active-screen">
+      <div class="hero-grid">
+        <article class="hero-card primary-card">
+          <div class="pill">BEGINNER → ADVANCED FOUNDATION</div>
+          <h2>Build real keyboard confidence in 7 focused days.</h2>
+          <p>This laboratory starts with the meaning and use of keyboard keys, then trains correct finger placement, accuracy, rhythm, speed, editing, symbols and real digital-work tasks.</p>
+          <div class="hero-actions">
+            <button class="cta" data-go="explore">Start Keyboard Exploration</button>
+            <button class="cta ghost" data-go="challenge">Open 7-Day Plan</button>
+          </div>
+          <div class="safety-note"><strong>Lab rule:</strong> accuracy first, speed second. Sit upright, relax the wrists, use the assigned finger, and look at the screen rather than hunting for keys.</div>
+        </article>
+
+        <aside class="progress-card">
+          <div class="progress-head">
+            <div>
+              <small>YOUR PROGRESS</small>
+              <h3 id="learnerDisplay">Beginner Keyboard Explorer</h3>
+            </div>
+            <div class="level-badge"><span id="levelNum">1</span><small>LEVEL</small></div>
+          </div>
+          <label class="field-label" for="studentName">Learner name</label>
+          <div class="name-row">
+            <input id="studentName" autocomplete="name" placeholder="Enter learner's full name" />
+            <button id="saveNameBtn" class="small-action">Save</button>
+          </div>
+          <div class="xp-line"><span>Challenge progress</span><strong id="progressText">0%</strong></div>
+          <div class="progress-track"><div id="progressFill"></div></div>
+          <div class="stat-grid">
+            <div><strong id="bestWpm">0</strong><span>Best WPM</span></div>
+            <div><strong id="bestAccuracy">0%</strong><span>Best Accuracy</span></div>
+            <div><strong id="xpValue">0</strong><span>XP</span></div>
+            <div><strong id="streakValue">0</strong><span>Day Streak</span></div>
+          </div>
+        </aside>
+      </div>
+
+      <section class="day-preview">
+        <div class="section-title">
+          <div><span class="kicker">THE ROADMAP</span><h2>Seven days. Seven practical milestones.</h2></div>
+          <button class="link-btn" data-go="challenge">View full challenge →</button>
+        </div>
+        <div id="dayCards" class="day-card-grid"></div>
+      </section>
+
+      <section class="skill-strip" aria-label="Skills covered">
+        <div>⌨️ <strong>Keyboard Anatomy</strong><span>Keys, functions & zones</span></div>
+        <div>🖐️ <strong>Finger Mapping</strong><span>Correct touch placement</span></div>
+        <div>🎯 <strong>Accuracy</strong><span>Clean input before speed</span></div>
+        <div>⚡ <strong>Speed</strong><span>WPM and rhythm drills</span></div>
+        <div>🧠 <strong>Digital Fluency</strong><span>Shortcuts & real tasks</span></div>
+      </section>
+    </section>
+
+    <section id="explore" class="screen">
+      <div class="section-title compact">
+        <div><span class="kicker">DAY 1 FOUNDATION</span><h2>Explore the keyboard: meaning, function and use of keys</h2></div>
+        <div class="status-chip" id="lastKeyChip">Press any physical key</div>
+      </div>
+      <div class="explore-layout">
+        <article class="keyboard-panel">
+          <div class="keyboard-toolbar">
+            <div>
+              <strong>Interactive Keyboard Map</strong>
+              <span>Click a key or press it on your physical keyboard.</span>
+            </div>
+            <div class="legend">
+              <span class="lg left-pinky">LP</span><span class="lg left-ring">LR</span><span class="lg left-middle">LM</span><span class="lg left-index">LI</span><span class="lg right-index">RI</span><span class="lg right-middle">RM</span><span class="lg right-ring">RR</span><span class="lg right-pinky">RP</span>
+            </div>
+          </div>
+          <div id="keyboard" class="keyboard" aria-label="Interactive keyboard"></div>
+          <div class="home-row-tip"><strong>Home-row anchor:</strong> left hand A S D F · right hand J K L ; · thumbs rest on the Spacebar. Feel the raised bumps on F and J.</div>
+        </article>
+        <aside class="key-inspector" aria-live="polite">
+          <div class="inspector-key" id="inspectorKey">A</div>
+          <div><small id="inspectorCategory">LETTER KEY</small><h3 id="inspectorName">A key</h3></div>
+          <p id="inspectorFunction">Types the letter A. With Shift, it can type uppercase A.</p>
+          <dl>
+            <div><dt>Assigned finger</dt><dd id="inspectorFinger">Left little finger</dd></div>
+            <div><dt>Typical use</dt><dd id="inspectorUse">Writing words and text</dd></div>
+            <div><dt>Tip</dt><dd id="inspectorTip">Return the finger to the home row after pressing.</dd></div>
+          </dl>
+          <button id="keyQuizBtn" class="cta full">Quick Key Quiz</button>
+          <div id="keyQuiz" class="quiz-box" hidden></div>
+        </aside>
+      </div>
+
+      <section class="key-catalog">
+        <div class="section-title compact"><div><span class="kicker">KEY FAMILIES</span><h2>Know what every zone does</h2></div></div>
+        <div class="catalog-grid">
+          <article><h3>Typing keys</h3><p>Letters A–Z, numbers 0–9, punctuation and symbols. They enter text and data.</p></article>
+          <article><h3>Modifier keys</h3><p>Shift, Ctrl, Alt and Windows change what another key does or trigger shortcuts.</p></article>
+          <article><h3>Editing keys</h3><p>Backspace, Delete, Insert, Enter and Tab help correct, confirm, indent and move through fields.</p></article>
+          <article><h3>Navigation keys</h3><p>Arrow keys, Home, End, Page Up and Page Down move the cursor or viewport efficiently.</p></article>
+          <article><h3>Function keys</h3><p>F1–F12 perform software-specific commands such as help, refresh or special shortcuts.</p></article>
+          <article><h3>System keys</h3><p>Esc, Print Screen and other special keys cancel operations, capture screens or control system behaviour.</p></article>
+        </div>
+      </section>
+    </section>
+
+    <section id="practice" class="screen">
+      <div class="section-title compact">
+        <div><span class="kicker">REALTIME PRACTICE LAB</span><h2>Finger drills, words, sentences and speed tests</h2></div>
+        <div class="practice-tabs" role="tablist">
+          <button class="practice-tab active" data-mode="finger">Finger Drill</button>
+          <button class="practice-tab" data-mode="words">Word Drill</button>
+          <button class="practice-tab" data-mode="sentence">Sentence</button>
+          <button class="practice-tab" data-mode="speed">60-sec Test</button>
+        </div>
+      </div>
+
+      <div class="practice-shell">
+        <aside class="drill-options">
+          <h3>Drill setup</h3>
+          <label>Practice focus
+            <select id="drillFocus">
+              <option value="home">Home row: ASDF JKL;</option>
+              <option value="top">Top row: QWERTY UIOP</option>
+              <option value="bottom">Bottom row: ZXCV BNM,.</option>
+              <option value="left">Left-hand keys</option>
+              <option value="right">Right-hand keys</option>
+              <option value="numbers">Number row</option>
+              <option value="mixed">Mixed beginner keys</option>
+            </select>
+          </label>
+          <label>Difficulty
+            <select id="difficulty">
+              <option value="easy">Easy</option>
+              <option value="normal">Normal</option>
+              <option value="challenge">Challenge</option>
+            </select>
+          </label>
+          <label class="toggle-row"><input type="checkbox" id="soundToggle" checked /> Key sound</label>
+          <button id="newDrillBtn" class="cta full">Generate New Drill</button>
+          <button id="resetDrillBtn" class="small-action full">Reset Attempt</button>
+          <div class="finger-coach">
+            <div class="hand-icon">🖐️</div>
+            <strong id="coachFinger">Ready position</strong>
+            <span id="coachMessage">Place fingers on ASDF and JKL;.</span>
+          </div>
+        </aside>
+
+        <article class="typing-stage">
+          <div class="live-metrics">
+            <div><span>WPM</span><strong id="metricWpm">0</strong></div>
+            <div><span>Accuracy</span><strong id="metricAccuracy">100%</strong></div>
+            <div><span>Errors</span><strong id="metricErrors">0</strong></div>
+            <div><span>Time</span><strong id="metricTime">0:00</strong></div>
+          </div>
+          <div id="targetText" class="target-text" aria-label="Typing target"></div>
+          <textarea id="typingInput" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Type the exercise here" placeholder="Click here and start typing..."></textarea>
+          <div class="typing-footer">
+            <div id="typingFeedback">Start slowly. Correct technique matters more than speed.</div>
+            <button id="completeDrillBtn" class="cta">Finish & Score</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="games" class="screen">
+      <div class="section-title compact"><div><span class="kicker">LEARNING THROUGH PLAY</span><h2>Keyboard games that train speed without sacrificing accuracy</h2></div></div>
+      <div class="game-grid">
+        <article class="game-card active-game">
+          <div class="game-title"><span>🎯</span><div><h3>Key Hunter</h3><p>Find the requested key before time runs out.</p></div></div>
+          <div id="hunterPrompt" class="game-prompt">Press START</div>
+          <div class="game-stats"><span>Score <strong id="hunterScore">0</strong></span><span>Time <strong id="hunterTime">30</strong>s</span></div>
+          <button id="startHunterBtn" class="cta full">Start Key Hunter</button>
+        </article>
+
+        <article class="game-card">
+          <div class="game-title"><span>🚀</span><div><h3>Falling Keys</h3><p>Press the falling key before it reaches the bottom.</p></div></div>
+          <div id="fallingArena" class="falling-arena"><div class="arena-message">Press START to launch</div></div>
+          <div class="game-stats"><span>Score <strong id="fallScore">0</strong></span><span>Lives <strong id="fallLives">3</strong></span></div>
+          <button id="startFallingBtn" class="cta full">Start Falling Keys</button>
+        </article>
+
+        <article class="game-card">
+          <div class="game-title"><span>🏁</span><div><h3>Word Sprint</h3><p>Complete as many beginner words as possible in 60 seconds.</p></div></div>
+          <div id="sprintWord" class="game-prompt word">READY</div>
+          <input id="sprintInput" class="game-input" autocomplete="off" spellcheck="false" placeholder="Type word and press Space" />
+          <div class="game-stats"><span>Words <strong id="sprintScore">0</strong></span><span>Accuracy <strong id="sprintAccuracy">100%</strong></span></div>
+          <button id="startSprintBtn" class="cta full">Start Word Sprint</button>
+        </article>
+      </div>
+    </section>
+
+    <section id="challenge" class="screen">
+      <div class="section-title compact">
+        <div><span class="kicker">MEGA 7-DAY PLAN</span><h2>Daily laboratory pathway</h2></div>
+        <div class="status-chip">Suggested: 60–90 minutes/day</div>
+      </div>
+      <div id="challengeTimeline" class="timeline"></div>
+      <div class="challenge-note">
+        <strong>Facilitator method:</strong> Demonstrate → learner repeats → timed drill → practical task → short game → reflection → save score. Learners should not advance on speed alone; target at least 90% accuracy before increasing difficulty.
+      </div>
+    </section>
+
+    <section id="certificate" class="screen">
+      <div class="certificate-layout">
+        <article class="certificate-control">
+          <span class="kicker">DAY 7 COMPLETION</span>
+          <h2>Challenge Certificate</h2>
+          <p>Complete all seven day checkpoints. A facilitator may also unlock the certificate after supervised assessment.</p>
+          <div class="eligibility-box" id="eligibilityBox">0 of 7 days completed.</div>
+          <label>Learner name
+            <input id="certName" placeholder="Full name" />
+          </label>
+          <label>Facilitator / assessor
+            <input id="certTutor" value="Practice lab" />
+          </label>
+          <button id="unlockCertBtn" class="cta full">Generate Certificate</button>
+          <button id="printCertBtn" class="small-action full" disabled>Print / Save as PDF</button>
+        </article>
+        <article id="certificatePaper" class="certificate-paper">
+          <div class="cert-top">
+            <img src="assets/anglican-logo.png" alt="" />
+            <div><small>ANGLICAN ICT ACADEMY</small><h2>Personal Practice Record</h2><p>Mega 7-Day Keyboard Challenge</p></div>
+            <img src="assets/aia-logo.png" alt="" />
+          </div>
+          <p class="cert-intro">This certifies that</p>
+          <div id="certLearner" class="cert-name">Learner Name</div>
+          <p>has successfully completed the beginner keyboard mastery challenge covering keyboard exploration, touch-typing finger placement, accuracy, speed, digital shortcuts and practical typing tasks.</p>
+          <div class="cert-score-row"><span>Best WPM: <strong id="certWpm">0</strong></span><span>Best Accuracy: <strong id="certAccuracy">0%</strong></span><span>Completed: <strong id="certDate">—</strong></span></div>
+          <div class="cert-signatures">
+            <div><span id="certTutorName">Practice lab</span><small>Self-assessment</small></div>
+            <div><span>Anglican ICT Academy</span><small>Christ Anglican College, Gwagwalada</small></div>
+          </div>
+          <div class="cert-powered"><img src="assets/chiatech-logo.png" alt="CHIATECH" /><span>Powered by CHIATECH · RC 1839865</span></div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="academyfoot"><div class="shell">
+<div class="footcols"><div><strong>ANGLICAN ICT ACADEMY</strong><p>Learn at <a href="https://cacgwa.com.ng/#home">Christ Anglican Schools</a>, Secretariat Road, by Cathedral Church of the Holy Trinity, Gwagwalada, Abuja.</p><a href="https://cacgwa.com.ng/">Explore our schools ↗</a></div>
+<div><strong>Study</strong><a href="/#programmes">Academy programmes</a><a href="/#readiness">3MTT readiness</a><a href="/learn/">Student & tutor login</a><a href="/#labs">Practice labs</a></div>
+<div><strong>Admissions & support</strong><a href="tel:+2348135833973">Registration · 08135833973</a><a href="tel:+2347037689917">Technical · +234 703 768 9917</a><a href="mailto:christanglicanschools@gmail.com">christanglicanschools@gmail.com</a></div>
+<div><strong>CHIATECH network</strong><a href="https://journal.chiatechsolutions.com/">Powered by CHIATECH JOURNAL ↗</a><a href="https://3mtt.nitda.gov.ng/">Official 3MTT portal ↗</a></div></div>
+<p class="credits">Published by <b>CHIA TECH SOLUTIONS AND RESOURCES LIMITED.</b> RC 1839865 · Nigeria</p></div></footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

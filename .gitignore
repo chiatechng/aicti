@@ -1,0 +1,7 @@
+node_modules/
+.netlify/
+.env*
+*.gs
+*.docx
+*.zip
+[Dd][Oo][Nn]'[Tt] [Pp][Uu][Ss][Hh]/
