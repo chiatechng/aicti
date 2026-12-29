@@ -28,8 +28,9 @@ export const handler=async event=>{
  delete d.pin;
  let data;
  if(!url){
- connectLambda(event);
- const store=getStore({name:'academy',consistency:'strong'});
+ if(event.blobs)connectLambda(event);
+ const cfg=JSON.parse(Buffer.from(event.blobs,'base64').toString());
+ const store=getStore({name:'academy',consistency:'strong',uncachedEdgeURL:cfg.url_uncached});
  data=await nativeRequest(req,store);
  }else{
  const res=await fetch(url,{method:'POST',body:JSON.stringify(req),signal:AbortSignal.timeout(24000)});
@@ -38,7 +39,7 @@ export const handler=async event=>{
  }
  if(data.ok&&req.pin)data.pin=req.pin;
  return respond(data.ok?200:400,data,data.ok&&data.signed?cookie(session):null);
- }catch(err){if(err.safe)return respond(400,{error:err.safe}); console.error('LMS service failure',err.name);return respond(503,{error:'The academy service could not be reached. Refresh before retrying.'})}
+ }catch(err){if(err.safe)return respond(400,{error:err.safe}); console.error('LMS service failure',err.name);return respond(503,{error:'Academy storage unavailable. Reference '+(err.constructor.name.replace(/[^A-Za-z]/g,'')||'service')})}
 };
 
 function check(ok,msg){if(!ok)throw {safe:msg||'Access denied.'}}
