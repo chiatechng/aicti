@@ -23,7 +23,7 @@ export const handler=async event=>{
  }
  }
  delete d.password;
- if(d.action==='issue')req.pin=(d.track==='3MTT'?'3MTT-':'AICTI-')+random().slice(0,20).toUpperCase();
+ if(['issue','applicationPin'].includes(d.action))req.pin=(d.track==='3MTT'?'3MTT-':'AICTI-')+random().slice(0,20).toUpperCase();
  if(req.pin||d.pin)req.pinHash=hash(req.pin||String(d.pin).trim().toUpperCase());
  delete d.pin;
  let data;
@@ -73,6 +73,36 @@ async function runLms(q,table,store){
  }
  const track=()=>{check(['AICTI','3MTT'].includes(d.track),'Choose a programme.');return d.track}
  const url=v=>{const x=str(v,1500,0);check(!x||/^https:\/\/[^\s]+$/i.test(x),'Use an HTTPS link.');return x}
+
+ const applications=table('Applications')
+ if(a==='apply'){
+  const f=d.fields
+  check(f&&typeof f==='object'&&!f['bot-field'],'Invalid application.')
+  const programmes=['Anglican ICT Institute','3MTT','JAMB 2027 Expert Lessons & Drill','JSS1-3 BECE Special Lessons & Drill','SS1-3 WAEC/NECO Special Lessons & Drill']
+  const keys='programme applicant admission group_size readiness_track fellow subjects exam_year ict_category track full_name gender age_group class_level school_org device phone whatsapp email region area guardian_name guardian_phone guardian_consent mode schedule experience support goals consent_accuracy consent_contact consent_privacy'.split(' ')
+  const fields={}
+  for(const k of keys)if(typeof f[k]==='string'&&f[k].trim())fields[k]=str(f[k],['experience','goals'].includes(k)?2500:300)
+  const id=str(f.application_id,60)
+  check(/^CACG-\d{8}-[A-Z0-9]{5,32}$/.test(id)&&programmes.includes(fields.programme),'Reload the form and try again.')
+  const required='full_name phone applicant admission age_group region area mode schedule goals'.split(' ')
+  const route=fields.programme==='3MTT'?'3MTT':'AICTI'
+  required.push(...(route==='3MTT'?['readiness_track','fellow','email']:fields.programme===programmes[0]?['ict_category','track']:['subjects','exam_year']))
+  if(fields.mode==='Online / Remote')required.push('email')
+  if(['Under 13','13–17'].includes(fields.age_group))required.push('guardian_name','guardian_phone','guardian_consent')
+  if(fields.admission==='Group training enquiry'||fields.applicant==='Organisation or group representative')check(Number.isInteger(+fields.group_size)&&+fields.group_size>=2&&+fields.group_size<=100000,'Check your group size.')
+  check(required.every(k=>fields[k])&&['consent_accuracy','consent_contact','consent_privacy'].every(k=>fields[k]==='Yes'),'Please complete all required application details.')
+  check(!fields.email||/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(fields.email),'Please check your email.')
+  check([fields.phone,fields.whatsapp,fields.guardian_phone].every(n=>!n||/^\+?\d{7,15}$/.test(n.replace(/[ ()-]/g,''))),'Check the phone number.')
+  const existing=applications.find(x=>x.id===id)
+  if(existing){
+   check(JSON.stringify(existing.fields)===JSON.stringify(fields),'This reference was already submitted. Reload for a new application.')
+   return {id}
+  }
+  const recent=applications.filter(x=>x.source===q.ip&&now-x.at<600000)
+  check(recent.length<20,'Please wait ten minutes before submitting again.')
+  applications.save({id,at:now,source:q.ip,fields,track:route,status:'Pending'})
+  return {id}
+ }
  const site=table('Site')
  async function attachment(item){
   check(item&&item.file)
@@ -130,6 +160,30 @@ async function runLms(q,table,store){
   d.units.forEach(x=>table('Lessons').save(x))
   return {}
  }
+
+ if(a==='applications'&&admin){
+  const pins=table('Pins')
+  const list=applications.map(({source,...row})=>{
+   const pin=pins.find(x=>x.application===row.id&&!x.revoked)
+   return {...row,pinState:pin?(pin.used?'Activated':'Issued'):'',ref:pin?.ref}
+  })
+  return {applications:list}
+ }
+ if(['decide','applicationPin'].includes(a)){
+  check(admin)
+  const app=applications.find(x=>x.id===d.id)
+  check(app,'Application not found.')
+  const pins=table('Pins')
+  check(!pins.some(x=>x.application===app.id&&!x.revoked),'A PIN has already been issued. Revoke the unused PIN first.')
+  if(a==='decide'){
+   check(['Approved','Declined','Pending'].includes(d.status))
+   applications.save({...app,status:d.status,note:str(d.note,1200,0),reviewed:now})
+   return {}
+  }
+  check(app.status==='Approved'&&app.track===track(),'Approve the application and use the matching programme.')
+  pins.save({id:q.pinHash,ref:uuid(),application:app.id,track:app.track,created:now})
+  return {}
+ }
  if(a==='issue'&&admin){table('Pins').save({id:q.pinHash,ref:uuid(),track:track(),created:now});return {}}
  if(a==='revoke'&&admin){
   const pins=table('Pins'),p=pins.find(x=>x.ref===d.ref&&!x.used);check(p);p.revoked=true;pins.save(p);return {}
@@ -176,5 +230,5 @@ async function runLms(q,table,store){
  const profile=u=>({id:u.id,name:u.name,tracks:u.tracks.filter(t=>me.tracks.includes(t)),role:u.role,...(admin?{email:u.email,requested:u.requested}:{})})
  return {me:profile(me),people:staff?users.filter(x=>admin||x.role==='student'&&x.tracks.some(t=>me.tracks.includes(t))).map(profile):[],
  lessons:lessons.filter(x=>allowed(x)&&(admin||!x.hidden)),work:work.filter(x=>allowed(x)&&(staff||x.user===me.id)),
- ...(admin?{items:site,pins:table('Pins').map(({id,...rest})=>rest)}:{})}
+ ...(admin?{pending:applications.filter(x=>x.status==='Pending').length,items:site,pins:table('Pins').map(({id,...rest})=>rest)}:{})}
 }

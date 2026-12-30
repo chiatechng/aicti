@@ -11,7 +11,7 @@ const submitBtn=document.getElementById('submitBtn');
 const appId=document.getElementById('application_id');
 const submittedAt=document.getElementById('submitted_at');
 
-function makeId(){const d=new Date();const date=d.toISOString().slice(0,10).replaceAll('-','');const rand=Math.random().toString(36).slice(2,7).toUpperCase();return `CACG-${date}-${rand}`}
+function makeId(){const date=new Date().toISOString().slice(0,10).replaceAll('-','');const rand=Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>n.toString(16).padStart(2,'0')).join('').toUpperCase();return `CACG-${date}-${rand}`}
 appId.value=makeId();
 
 const fields=form.elements
@@ -65,8 +65,18 @@ form.addEventListener('submit',async(e)=>{
  submitBtn.disabled=true;submitBtn.querySelector('span').textContent='Submitting…';
  try{
    const data=new FormData(form);
+   const receipt=await fetch('/.netlify/functions/lms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'apply',fields:Object.fromEntries(data)})}).then(r=>r.json())
+   if(!receipt.ok||receipt.id!==appId.value){
+     setMessage(receipt.error||'Please check your application and try again.','err')
+     return
+   }
+   try{
    const netlify=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:encode(data)});
    if(!netlify.ok) throw new Error('Registration service returned an error.');
+   }catch{
+     setMessage('Your application '+receipt.id+' is saved for review. The email notification could not be submitted. Please retry with these details or contact admissions.','err')
+     return
+   }
    try{
      await fetch('/.netlify/functions/sync-to-sheet',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(data.entries()))});
    }catch(_e){/* Netlify Forms remains source of truth if optional Sheet sync is unavailable. */}

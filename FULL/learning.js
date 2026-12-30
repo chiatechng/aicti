@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s),desk=$('#desk'),panel=$('#panel'),adminPage
 const esc=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))
 const tracks=['AICTI','3MTT'], initial=location.search.includes('3MTT')?'3MTT':'AICTI'
 const regions={graduation:'#graduation',films:'#films',header:'header',welcome:'.hero-copy',programmes:'#programmes',readiness:'#readiness',labs:'#labs',fees:'#fees .shell',registration:'.form-intro',footer:'footer .shell'}
-let data,fields={},tab='Classes',urls=[]
+let data,fields={},tab=adminPage?'Applications':'Classes',urls=[]
 async function api(action,body={}){
  const res=await fetch('/.netlify/functions/lms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,action})})
  const r=await res.json()
@@ -139,13 +139,41 @@ function editor(x={},pub=false){
 function editSite(){
  return '<h2>Website sections</h2><p>Select a field to replace text, a link or an image. Public notices support video and attachments. Only publish approved material.</p>'+select('field','Page field',['Choose a field',...Object.keys(fields).map(k=>k+' | '+fields[k].label)])+'<div id="edit"></div>'+group('Add public notice',editor({},true))+data.items.filter(x=>!fields[x.section]).map(x=>group(x.section+' · '+x.title+(x.hidden?' · hidden':''),editor(x,true))).join('')
 }
+let filterBy='All',searchTerm=''
+function admissions(){
+ const apps=data.applications||[]
+ const rows=apps.slice().sort((a,b)=>b.at-a.at).map(row=>{
+  const f=row.fields
+  const info=Object.entries(f).map(([key,value])=>'<dt>'+esc(key.replaceAll('_',' '))+'</dt><dd>'+esc(value)+'</dd>').join('')
+  const decision=form('decide',hidden('id',row.id)+select('status','Review decision',['Pending','Approved','Declined'],row.status)+area('note','Internal review note',row.note||'','maxlength="1200"'),'Save decision')
+  const issue=form('applicationPin',hidden('id',row.id)+hidden('track',row.track),'Generate '+row.track+' PIN')
+  const pin=row.pinState?copy('PIN '+row.pinState.toLowerCase()+' · '+row.ref.slice(0,8))+(row.pinState==='Issued'?form('revoke',hidden('ref',row.ref),'Revoke unused PIN'):''):decision+(row.status==='Approved'?issue:'')
+  return '<div data-case="'+row.status+'" data-find="'+esc([f.full_name,f.phone,f.email,row.id,f.programme,row.track].join(' ').toLowerCase())+'">'+group([row.pinState||row.status,row.track,f.full_name,row.id].join(' · '),copy('Received '+date(row.at)+(row.reviewed?' · Reviewed '+date(row.reviewed):''))+'<dl class="application-fields">'+info+'</dl>'+copy('Classroom access · '+row.track)+(row.pinState&&row.note?copy(row.note):'')+pin)+'</div>'
+ }).join('')
+ return '<h2>Registration applications</h2>'+copy(data.pending+' pending · '+apps.length+' total. Confirm the applicant and programme before issuing a PIN. Share it privately. A group enquiry needs a separate PIN per learner.')+'<div class="columns">'+input('lookup','Find by name, phone, email, programme or ID',searchTerm,'search','')+select('caseFilter','Decision',['All','Pending','Approved','Declined'],filterBy)+'</div><p id="caseCount" role="status"></p>'+rows
+}
+function filterApplications(){
+ searchTerm=$('[name=lookup]').value
+ filterBy=$('[name=caseFilter]').value
+ let count=0
+ for(const el of panel.querySelectorAll('[data-case]')){
+  el.hidden=!(filterBy==='All'||filterBy===el.dataset.case)||!el.dataset.find.includes(searchTerm.toLowerCase().trim())
+  if(!el.hidden)count++
+ }
+ $('#caseCount').textContent=count?count+' matching applications':'No matching applications.'
+}
 function render(){
  const me=data.me
- const views={Classes:classes}
+ const views=me.role==='admin'?{Applications:admissions,Classes:classes}:{Classes:classes}
  if(me.role!=='student')views.Progress=monitor
  if(me.role==='admin')Object.assign(views,{'PINs & tutors':access,'Lesson editor':()=>group('Add a lesson or video class',editor())+data.lessons.map(l=>group(l.track+' · '+l.course+' · '+l.title+(l.hidden?' · hidden':''),editor(l))).join(''),Website:editSite})
  if(!views[tab])tab='Classes'
  panel.innerHTML=`<h2>${esc(me.name)} · ${me.role}</h2><div class="lineup">${Object.keys(views).map(k=>`<button class="${tab===k?'':'minor'}" data-tab="${esc(k)}">${esc(k)}</button>`).join('')}<button class="minor" id="refresh">Refresh</button><button id="logout">Sign out</button></div>`+(me.tracks.length?views[tab]():'<p>Your tutor request is awaiting approval. Refresh after approval.</p>')
+ if($('[name=lookup]')){
+  $('[name=lookup]').oninput=filterApplications
+  $('[name=caseFilter]').onchange=filterApplications
+  filterApplications()
+ }
  if($('[name=field]'))$('[name=field]').onchange=e=>{
  const key=e.target.value.split(' | ')[0]
  $('#edit').innerHTML=fields[key]?block(editor(data.items.find(x=>x.section===key)||{section:key},true)):''
@@ -153,6 +181,7 @@ function render(){
 }
 async function refresh(){
  data=await api('dashboard')
+ if(adminPage&&data.me.role==='admin')data.applications=(await api('applications')).applications
  if(adminPage!==(data.me.role==='admin')){auth();return}
  if(adminPage&&!Object.keys(fields).length)fields=indexFields(new DOMParser().parseFromString(await(await fetch('/')).text(),'text/html'))
  render()
